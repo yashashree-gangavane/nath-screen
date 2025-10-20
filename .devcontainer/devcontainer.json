@@ -1,9 +1,6 @@
 {
-  "name": "JHipster Java17 + Node + Docker Compose",
-  "build": {
-    "dockerfile": "Dockerfile",
-    "context": ".."
-  },
+  "name": "JHipster Java17 + Node18 + Docker",
+  "image": "mcr.microsoft.com/devcontainers/java:0-17",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -14,12 +11,15 @@
       ]
     }
   },
-  "settings": {
-    "terminal.integrated.shell.linux": "/bin/bash"
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "18"
+    },
+    "ghcr.io/devcontainers/features/maven:1": {},
+    "ghcr.io/devcontainers/features/docker-in-docker:1": {}
   },
+  "forwardPorts": [8080,3000,5432],
   "workspaceFolder": "/workspace",
-  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
-  "forwardPorts": [8080, 9000, 3000],
   "postCreateCommand": "scripts/dev-setup.sh",
   "remoteUser": "vscode"
 }
