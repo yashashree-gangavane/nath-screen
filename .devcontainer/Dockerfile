@@ -1,23 +1,20 @@
-# Start from a proven devcontainer base
 FROM mcr.microsoft.com/vscode/devcontainers/java:0-17
-
-# Install Node and yarn
 ARG NODE_VERSION=18
-RUN su vscode -c "curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash -" \
- && apt-get update && apt-get install -y nodejs build-essential \
- && npm install -g yarn
 
-# Install Maven (if not present) and other tools
-RUN apt-get update && apt-get install -y maven git unzip jq
+USER root
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+     curl gnupg2 ca-certificates build-essential git unzip jq maven docker.io docker-compose \
+  && curl -fsSL "https://deb.nodesource.com/setup_${NODE_VERSION}.x" | bash - \
+  && apt-get update \
+  && apt-get install -y --no-install-recommends nodejs \
+  # remove any Debian 'yarn/cmdtest' conflict if present (safe to run)
+  && apt-get remove -y cmdtest yarn || true \
+  # enable corepack and activate yarn (recommended)
+  && corepack enable \
+  && corepack prepare yarn@stable --activate \
+  && rm -rf /var/lib/apt/lists/*
 
-# Install JHipster CLI globally
-RUN npm install -g generator-jhipster@latest yo
-
-# Add docker CLI (so you can run docker-compose inside codespace if needed)
-RUN apt-get install -y docker.io docker-compose
-
-# Create workspace
 WORKDIR /workspace
-
-# add non-root user vscode already exists in base images
 USER vscode
+ENV PATH=/home/vscode/.npm-global/bin:$PATH
